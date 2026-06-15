@@ -24,8 +24,7 @@ def send_order_to_kafka():
     
     raw_price = client_data['price']
     freight = round(random.uniform(10.0, 25.0), 2) # Tự động tính phí vận chuyển giả lập
-    
-    # Đóng gói bản tin chuẩn chỉnh gửi vào Kafka
+
     order_payload = {
         "order_id": f"order_rt_{int(time.time() * 1000)}",
         "customer_id": f"cus_rt_{random.randint(10000, 99999)}",
@@ -39,7 +38,6 @@ def send_order_to_kafka():
         "customer_city": client_data['customer_city']
     }
     
-    # Bắn trực tiếp dữ liệu vào orders_topic
     kafka_producer.send('orders_topic', value=order_payload)
     kafka_producer.flush()
     
