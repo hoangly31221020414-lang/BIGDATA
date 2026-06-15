@@ -7,7 +7,6 @@ from kafka import KafkaProducer
 
 app = Flask(__name__)
 
-# Kết nối Kafka Broker
 kafka_producer = KafkaProducer(
     bootstrap_servers=['localhost:9092'],
     value_serializer=lambda v: json.dumps(v).encode('utf-8')
@@ -19,12 +18,11 @@ def interface():
 
 @app.route('/api/send-order', methods=['POST'])
 def send_order_to_kafka():
-    # Lấy dữ liệu thực tế do khách hàng chọn từ giao diện Front-end gửi lên
     client_data = request.get_json()
     
     raw_price = client_data['price']
-    freight = round(random.uniform(10.0, 25.0), 2) # Tự động tính phí vận chuyển giả lập
-
+    freight = round(random.uniform(10.0, 25.0), 2) 
+    
     order_payload = {
         "order_id": f"order_rt_{int(time.time() * 1000)}",
         "customer_id": f"cus_rt_{random.randint(10000, 99999)}",
@@ -37,7 +35,7 @@ def send_order_to_kafka():
         "payment_value": round(raw_price + freight, 2),
         "customer_city": client_data['customer_city']
     }
-    
+
     kafka_producer.send('orders_topic', value=order_payload)
     kafka_producer.flush()
     
